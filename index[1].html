@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Cambiario - FCE-UBA 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000 url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect fill="%23000" width="100" height="100"/><path d="M0 0h100v1H0z" stroke="%23FF6A0020" stroke-width="1"/><path d="M0 10h100v1H0z" stroke="%23FF6A0020" stroke-width="1"/><path d="M0 20h100v1H0z" stroke="%23FF6A0020" stroke-width="1"/><path d="M0 30h100v1H0z" stroke="%23FF6A0020" stroke-width="1"/><path d="M0 40h100v1H0z" stroke="%23FF6A0020" stroke-width="1"/><path d="M0 50h100v1H0z" stroke="%23FF6A0020" stroke-width="1"/><path d="M0 60h100v1H0z" stroke="%23FF6A0020" stroke-width="1"/><path d="M0 70h100v1H0z" stroke="%23FF6A0020" stroke-width="1"/><path d="M0 80h100v1H0z" stroke="%23FF6A0020" stroke-width="1"/><path d="M0 90h100v1H0z" stroke="%23FF6A0020" stroke-width="1"/></svg>');
+            color: #FF6A00;
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(0deg, transparent 24%, rgba(255, 106, 0, 0.05) 25%, rgba(255, 106, 0, 0.05) 26%, transparent 27%, transparent 74%, rgba(255, 106, 0, 0.05) 75%, rgba(255, 106, 0, 0.05) 76%, transparent 77%, transparent);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            border-bottom: 2px solid #FF6A00;
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5em;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #FF6A00;
+        }
+
+        .header p {
+            font-size: 0.9em;
+            color: #FF6A0099;
+            letter-spacing: 1px;
+        }
+
+        .clock {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2em;
+            color: #FF6A00;
+            text-shadow: 0 0 5px #FF6A00;
+            z-index: 10;
+        }
+
+        /* LOGIN SCREEN */
+        .login-screen {
+            display: none;
+        }
+
+        .login-screen.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000 url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect fill="%23000" width="100" height="100"/><path d="M0 0h100v1H0z" stroke="%23FF6A0020" stroke-width="1"/></svg>');
+            z-index: 100;
+        }
+
+        .login-card {
+            border: 2px solid #FF6A00;
+            padding: 40px;
+            background: rgba(0, 0, 0, 0.9);
+            box-shadow: 0 0 20px #FF6A0040;
+            min-width: 350px;
+        }
+
+        .login-card h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8em;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            background: rgba(255, 106, 0, 0.05);
+            border: 1px solid #FF6A00;
+            color: #FF6A00;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1em;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .login-card input:focus {
+            box-shadow: 0 0 10px #FF6A00;
+            background: rgba(255, 106, 0, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 2px solid #FF6A00;
+            color: #FF6A00;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #FF6A00;
+            color: #000;
+            box-shadow: 0 0 15px #FF6A00;
+        }
+
+        .login-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .login-error {
+            color: #FF3333;
+            margin-top: 10px;
+            font-size: 0.9em;
+            display: none;
+        }
+
+        /* MAIN SCREEN */
+        .main-screen {
+            display: none;
+        }
+
+        .main-screen.active {
+            display: block;
+        }
+
+        .card {
+            border-top: 3px solid #FF6A00;
+            border: 1px solid #FF6A0040;
+            border-top: 3px solid #FF6A00;
+            padding: 25px;
+            margin-bottom: 25px;
+            background: rgba(255, 106, 0, 0.02);
+            box-shadow: 0 0 10px rgba(255, 106, 0, 0.1);
+        }
+
+        .card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 106, 0, 0.05);
+            border: 1px solid #FF6A00;
+            color: #FF6A00;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.95em;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            box-shadow: 0 0 10px #FF6A00;
+            background: rgba(255, 106, 0, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: 2px solid #FF6A00;
+            color: #FF6A00;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: #FF6A00;
+            z-index: -1;
+            transition: left 0.3s;
+        }
+
+        .btn:hover {
+            color: #000;
+            box-shadow: 0 0 15px #FF6A00;
+        }
+
+        .btn:hover::before {
+            left: 0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn:disabled::before {
+            animation: sweep 1s infinite;
+        }
+
+        @keyframes sweep {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* PROGRESS BAR */
+        .progress-container {
+            display: none;
+            margin: 25px 0;
+        }
+
+        .progress-container.active {
+            display: block;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border: 1px solid #FF6A0040;
+            border-radius: 3px;
+            margin: 0 5px;
+            background: rgba(255, 106, 0, 0.05);
+            font-size: 0.85em;
+        }
+
+        .step.active {
+            background: rgba(255, 106, 0, 0.2);
+            border-color: #FF6A00;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 106, 0, 0.1);
+            border: 1px solid #FF6A0040;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #FF6A00;
+            width: 0%;
+            animation: progress 3s ease-in-out forwards;
+        }
+
+        @keyframes progress {
+            0% { width: 20%; }
+            50% { width: 60%; }
+            100% { width: 100%; }
+        }
+
+        /* RESULTS */
+        .results-screen {
+            display: none;
+        }
+
+        .results-screen.active {
+            display: block;
+        }
+
+        .results-content {
+            padding: 25px;
+            border: 1px solid #FF6A0040;
+            border-top: 3px solid #FF6A00;
+            background: rgba(255, 106, 0, 0.02);
+            margin-bottom: 25px;
+        }
+
+        .markdown-content {
+            line-height: 1.8;
+            font-size: 0.95em;
+        }
+
+        .markdown-content h1,
+        .markdown-content h2,
+        .markdown-content h3 {
+            font-family: 'Orbitron', sans-serif;
+            margin: 20px 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .markdown-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            border: 1px solid #FF6A0040;
+        }
+
+        .markdown-content th {
+            background: rgba(255, 106, 0, 0.15);
+            padding: 10px;
+            border: 1px solid #FF6A0040;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .markdown-content td {
+            padding: 10px;
+            border: 1px solid #FF6A0040;
+        }
+
+        .markdown-content p {
+            margin: 10px 0;
+        }
+
+        /* Color mapping for semáforo */
+        .verde {
+            color: #00FF00;
+            font-weight: bold;
+        }
+
+        .amarillo {
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        .rojo {
+            color: #FF3333;
+            font-weight: bold;
+        }
+
+        .toggle-json {
+            margin: 20px 0;
+        }
+
+        .toggle-btn {
+            padding: 8px 15px;
+            background: rgba(255, 106, 0, 0.1);
+            border: 1px solid #FF6A00;
+            color: #FF6A00;
+            cursor: pointer;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255, 106, 0, 0.2);
+        }
+
+        .json-container {
+            display: none;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #FF6A0040;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+
+        .json-container.active {
+            display: block;
+        }
+
+        .json-content {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85em;
+            color: #FF6A00;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .error-message {
+            background: rgba(255, 51, 51, 0.1);
+            border: 1px solid #FF3333;
+            color: #FF6A00;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 3px;
+        }
+
+        .success-message {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00FF00;
+            color: #00FF00;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="clock" id="clock"></div>
+
+    <!-- LOGIN SCREEN -->
+    <div class="login-screen active" id="loginScreen">
+        <div class="login-card">
+            <h2>🔐 Acceso</h2>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="passwordInput" placeholder="Ingresa tu contraseña">
+            </div>
+            <button class="login-btn" id="loginBtn">Ingresar</button>
+            <div class="login-error" id="loginError">Contraseña incorrecta</div>
+        </div>
+    </div>
+
+    <!-- MAIN SCREEN -->
+    <div class="main-screen" id="mainScreen">
+        <div class="container">
+            <div class="header">
+                <h1>📊 Análisis Cambiario</h1>
+                <p>FCE-UBA 2026 | Diplomatura en Desarrollo de Aplicaciones Web</p>
+            </div>
+
+            <!-- WEBHOOK URL CONFIG -->
+            <div class="card">
+                <h3>⚙️ Configuración</h3>
+                <div class="form-group">
+                    <label>URL del Webhook de Make.com</label>
+                    <input type="text" id="webhookUrl" placeholder="https://hook.make.com/...">
+                </div>
+            </div>
+
+            <!-- FORM -->
+            <div class="card" id="formCard">
+                <h3>🔍 Consulta</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tipo de Dólar</label>
+                        <select id="dollarType">
+                            <option value="">-- Selecciona --</option>
+                            <option value="blue">Blue</option>
+                            <option value="oficial">Oficial</option>
+                            <option value="mep">MEP</option>
+                            <option value="ccl">CCL</option>
+                            <option value="mayorista">Mayorista</option>
+                            <option value="tarjeta">Tarjeta</option>
+                            <option value="cripto">Cripto</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Análisis</label>
+                        <select id="analysisType">
+                            <option value="">-- Selecciona --</option>
+                            <option value="completo">Completo</option>
+                            <option value="brechas">Foco en brechas</option>
+                            <option value="tendencia">Foco en tendencia</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn" id="analyzeBtn">Analizar Mercado Cambiario</button>
+                </div>
+            </div>
+
+            <!-- PROGRESS -->
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-steps">
+                    <div class="step active" id="step1">Enviando solicitud</div>
+                    <div class="step" id="step2">Consultando APIs</div>
+                    <div class="step" id="step3">Procesando datos</div>
+                    <div class="step" id="step4">Analizando con IA</div>
+                    <div class="step" id="step5">Generando informe</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- RESULTS -->
+            <div class="results-screen" id="resultsScreen">
+                <div class="results-content">
+                    <div class="markdown-content" id="resultsContent"></div>
+                </div>
+
+                <div class="toggle-json">
+                    <button class="toggle-btn" id="toggleJsonBtn">📋 Ver JSON Crudo</button>
+                    <div class="json-container" id="jsonContainer">
+                        <div class="json-content" id="jsonContent"></div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn" id="newQueryBtn">Nueva Consulta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // UPDATE CLOCK
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // LOGIN LOGIC
+        const loginScreen = document.getElementById('loginScreen');
+        const mainScreen = document.getElementById('mainScreen');
+        const passwordInput = document.getElementById('passwordInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('loginError');
+        const webhookUrl = document.getElementById('webhookUrl');
+
+        // Load webhook URL from localStorage
+        if (localStorage.getItem('webhookUrl')) {
+            webhookUrl.value = localStorage.getItem('webhookUrl');
+        }
+
+        // Save webhook URL to localStorage on change
+        webhookUrl.addEventListener('input', () => {
+            localStorage.setItem('webhookUrl', webhookUrl.value);
+        });
+
+        async function attemptLogin() {
+            const password = passwordInput.value;
+            loginBtn.disabled = true;
+
+            // Try Vercel API first
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+
+                if (response.ok) {
+                    successLogin();
+                    return;
+                }
+            } catch (e) {
+                // Fallback to local validation
+            }
+
+            // Fallback: local validation
+            if (password === 'fceuba2026') {
+                successLogin();
+            } else {
+                loginError.style.display = 'block';
+                loginBtn.disabled = false;
+            }
+        }
+
+        function successLogin() {
+            loginScreen.classList.remove('active');
+            mainScreen.classList.add('active');
+        }
+
+        loginBtn.addEventListener('click', attemptLogin);
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') attemptLogin();
+        });
+
+        // ANALYZE LOGIC
+        const dollarType = document.getElementById('dollarType');
+        const analysisType = document.getElementById('analysisType');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const resultsScreen = document.getElementById('resultsScreen');
+        const formCard = document.getElementById('formCard');
+        const resultsContent = document.getElementById('resultsContent');
+        const jsonContent = document.getElementById('jsonContent');
+        const toggleJsonBtn = document.getElementById('toggleJsonBtn');
+        const jsonContainer = document.getElementById('jsonContainer');
+        const newQueryBtn = document.getElementById('newQueryBtn');
+
+        analyzeBtn.addEventListener('click', async () => {
+            if (!webhookUrl.value) {
+                alert('Por favor ingresa la URL del webhook de Make.com');
+                return;
+            }
+            if (!dollarType.value || !analysisType.value) {
+                alert('Por favor selecciona el tipo de dólar y análisis');
+                return;
+            }
+
+            // Show progress, hide form and results
+            formCard.style.display = 'none';
+            resultsScreen.classList.remove('active');
+            progressContainer.classList.add('active');
+            analyzeBtn.disabled = true;
+
+            // Update steps
+            const steps = document.querySelectorAll('.step');
+            let currentStep = 0;
+            const stepInterval = setInterval(() => {
+                if (currentStep < steps.length) {
+                    if (currentStep > 0) steps[currentStep - 1].classList.remove('active');
+                    steps[currentStep].classList.add('active');
+                    currentStep++;
+                } else {
+                    clearInterval(stepInterval);
+                }
+            }, 600);
+
+            try {
+                const payload = {
+                    tipo_dolar: dollarType.value,
+                    tipo_analisis: analysisType.value,
+                    timestamp: new Date().toISOString()
+                };
+
+                const response = await fetch(webhookUrl.value, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Error: ${response.statusText}`);
+                }
+
+                const responseText = await response.text();
+
+                // Store raw response
+                jsonContent.textContent = JSON.stringify(payload, null, 2) + '\n\n--- RESPUESTA ---\n' + responseText;
+
+                // Color keywords
+                let coloredText = responseText
+                    .replace(/VERDE/g, '<span class="verde">🟢 VERDE</span>')
+                    .replace(/AMARILLO/g, '<span class="amarillo">🟡 AMARILLO</span>')
+                    .replace(/ROJO/g, '<span class="rojo">🔴 ROJO</span>');
+
+                // Render markdown
+                resultsContent.innerHTML = marked.parse(coloredText);
+
+                // Show results
+                progressContainer.classList.remove('active');
+                resultsScreen.classList.add('active');
+            } catch (error) {
+                progressContainer.classList.remove('active');
+                resultsContent.innerHTML = `<div class="error-message">❌ Error: ${error.message}</div>`;
+                resultsScreen.classList.add('active');
+            } finally {
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        toggleJsonBtn.addEventListener('click', () => {
+            jsonContainer.classList.toggle('active');
+            toggleJsonBtn.textContent = jsonContainer.classList.contains('active') 
+                ? '📋 Ocultar JSON' 
+                : '📋 Ver JSON Crudo';
+        });
+
+        newQueryBtn.addEventListener('click', () => {
+            dollarType.value = '';
+            analysisType.value = '';
+            resultsScreen.classList.remove('active');
+            formCard.style.display = 'block';
+            jsonContainer.classList.remove('active');
+            analyzeBtn.disabled = false;
+        });
+    </script>
+</body>
+</html>
